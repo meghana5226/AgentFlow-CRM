@@ -5,7 +5,7 @@ import Logo from "./assets/logo.png";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 // Use production-ready backend URL (from .env)
-const API_BASE = process.env.REACT_APP_BACKEND_URL || "http://localhost:5000";
+const API_BASE = (process.env.REACT_APP_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "");
 
 function App() {
   const [user, setUser] = useState(null);
