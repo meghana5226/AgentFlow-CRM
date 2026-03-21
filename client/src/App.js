@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Login from "./login";
-import Logo from "./assets/logo.png"; // Your custom logo
+import Logo from "./assets/logo.png";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer
 } from "recharts";
@@ -18,7 +18,8 @@ function App() {
   const [filter, setFilter] = useState("All");
   const [loading, setLoading] = useState(false);
 
-  const API = `${process.env.REACT_APP_BACKEND_URL}api/leads`;
+  // Fixed API URL for Render production
+  const API = `${process.env.REACT_APP_BACKEND_URL.replace(/\/$/, "")}/api/leads`;
 
   // FETCH LEADS
   const fetchLeads = async () => {
@@ -27,7 +28,8 @@ function App() {
       const res = await axios.get(API);
       setLeads(res.data);
     } catch (err) {
-      console.error(err);
+      console.error("Fetch Leads Error:", err);
+      alert("Failed to fetch leads. Check backend connection.");
     }
     setLoading(false);
   };
@@ -42,21 +44,34 @@ function App() {
   // ADD LEAD
   const addLead = async () => {
     if (!name || !email || !company) return;
-    await axios.post(API, { name, email, company });
-    setName(""); setEmail(""); setCompany("");
-    fetchLeads();
+    try {
+      await axios.post(API, { name, email, company });
+      setName(""); setEmail(""); setCompany("");
+      fetchLeads();
+    } catch (err) {
+      console.error("Add Lead Error:", err);
+      alert("Failed to add lead.");
+    }
   };
 
   // DELETE LEAD
   const deleteLead = async (id) => {
-    await axios.delete(`${API}/${id}`);
-    fetchLeads();
+    try {
+      await axios.delete(`${API}/${id}`);
+      fetchLeads();
+    } catch (err) {
+      console.error("Delete Lead Error:", err);
+    }
   };
 
   // UPDATE STATUS
   const updateStatus = async (id, status) => {
-    await axios.put(`${API}/${id}`, { status });
-    fetchLeads();
+    try {
+      await axios.put(`${API}/${id}`, { status });
+      fetchLeads();
+    } catch (err) {
+      console.error("Update Status Error:", err);
+    }
   };
 
   // FILTER & SEARCH
@@ -265,8 +280,7 @@ function App() {
 const Card = ({ title, value }) => (
   <div style={{ ...cardStyle, transition: "0.3s", cursor: "default" }}
     onMouseEnter={e => e.currentTarget.style.boxShadow = "0 8px 20px rgba(0,0,0,0.2)"}
-    onMouseLeave={e => e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.1)"}
-  >
+    onMouseLeave={e => e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.1)"}>
     <h4>{title}</h4>
     <h2>{value}</h2>
   </div>
